@@ -146,7 +146,7 @@ def layout(name: str, value: Any, dims: int | None = None) -> Layout:
     every row is empty cannot say how deep its rows would have gone, and is
     given that many empty levels.
     """
-    if isinstance(value, Jagged):
+    if isinstance(value, Jagged) or (hasattr(value, "content") and hasattr(value, "offsets")):
         found = _jagged(name, value)
     elif isinstance(value, np.ndarray):
         found = _array(name, value)

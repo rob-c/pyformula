@@ -82,7 +82,9 @@ class Jagged(Sequence[Any]):
         return self.content[self.offsets[index] : self.offsets[index + 1]]
 
     def __eq__(self, other: object) -> bool:
-        if not isinstance(other, Jagged):
+        if not isinstance(other, Jagged) and not (
+            hasattr(other, "offsets") and hasattr(other, "flat")
+        ):
             return NotImplemented
         return bool(
             np.array_equal(self.offsets - self.offsets[0], other.offsets - other.offsets[0])
@@ -159,7 +161,7 @@ def concatenate(pieces: Sequence[Any]) -> Any:
     files of a chain, or a scattered set of entries comes back whole.
     """
     first = pieces[0]
-    if isinstance(first, Jagged):
+    if isinstance(first, Jagged) or (hasattr(first, "content") and hasattr(first, "offsets")):
         return Jagged.join(pieces)
     if isinstance(first, np.ndarray):
         return np.concatenate(pieces)
